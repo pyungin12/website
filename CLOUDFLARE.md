@@ -74,6 +74,42 @@ Cloudflare Access protects `mgmt.pyungin.com`.
 
 To allow more people, add their email to the policy, or add a second `allow` policy.
 
+## Management portal
+
+The portal runs at `https://mgmt.pyungin.com/admin`.
+Every page behind Access needs a one-time PIN login.
+
+Tabs:
+
+- Dashboard: track count, storage used, releases, next shows, signups.
+- Music Library: all audio in the bucket, search, play, edit title and artist,
+  copy the public link, delete, and upload new files from the browser.
+- Releases: albums, EPs, mixtapes and singles with cover art, links and track lists.
+- Tour & Events: shows with venue, city, ticket link and status.
+- Mailing List: subscribers, add or remove, status, CSV export.
+- Site Content: bio, social links and site settings.
+- Streaming Stats: the numbers copied from each platform dashboard.
+
+Saved data lives in the same R2 bucket, under the `_portal/` prefix:
+`tracks.json`, `releases.json`, `events.json`, `subscribers.json`,
+`site.json`, `page.json`, `stats.json`. Audio files are never changed by
+editing a title, because the edit only writes `tracks.json`.
+
+The public site reads published releases and upcoming events from the same API,
+so a change in the portal shows on `pyungin.com` after the next page load.
+
+Write requests are refused on `pyungin.com` and `www.pyungin.com`.
+Only the `mgmt.pyungin.com` host can change data, and Access guards that host.
+The public site can still read releases and events, and add an email to the
+mailing list.
+
+To test the portal locally without Access, run the Worker with the test config.
+It has no routes, so the request host is `localhost`:
+
+```bash
+npx wrangler dev --config wrangler.test.jsonc --port 3008
+```
+
 ## Deploy status
 
 - Zone is active. `https://pyungin.com` and `https://www.pyungin.com` answer with 200.
