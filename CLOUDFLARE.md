@@ -40,6 +40,8 @@ pnpm cf:build
 pnpm cf:deploy
 ```
 
+`pnpm` must be on the PATH, because the deploy step calls it.
+
 `pnpm cf:deploy` needs one of these in the shell:
 
 - `CLOUDFLARE_API_TOKEN` with Workers, R2 and zone permissions, or
@@ -69,13 +71,17 @@ Cloudflare Access protects `mgmt.pyungin.com`.
 - Login method: One-Time PIN (email code, no password)
 - Allowed emails: the address set in the Access policy
 
-## Steps that need the Cloudflare dashboard
+## Deploy status
 
-The API refused these two steps. Do them once in the dashboard:
+- Worker `pyungin-website` is deployed and has routes for all three host names.
+- R2 is enabled and the bucket `music-catalogue` exists.
+- The site answers only after the zone is active (name servers at GoDaddy).
 
-1. R2: open **R2 Object Storage** and press **Enable R2**. Then create the bucket
-   `music-catalogue` (free tier is enough). The API returns error 10042 until this is done.
-2. Access: the self-hosted application for `mgmt.pyungin.com` is accepted only after the
-   zone is **active** (name servers changed). Then create it in **Zero Trust → Access →
-   Applications**, add a policy `Allow` with the admin email, and set the login method to
-   One-Time PIN.
+## Step that needs the Cloudflare dashboard
+
+The API refused this step. Do it once the zone is **active**:
+
+- Access: create the self-hosted application for `mgmt.pyungin.com` in
+  **Zero Trust → Access → Applications**. Add a policy `Allow` with the admin email,
+  and set the login method to One-Time PIN. Until then the API returns error 12130
+  (`domain does not belong to zone`).

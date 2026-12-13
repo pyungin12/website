@@ -19,3 +19,4 @@ node_modules
 .open-next/
 .wrangler/
 .dev.vars
+.bin/
