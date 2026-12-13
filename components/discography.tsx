@@ -1,8 +1,19 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { PlatformLogo, type PlatformKey } from './platform-icons';
+
+type Album = {
+  title: string;
+  year: string;
+  image: string;
+  type: string;
+  tracks: number;
+  featured?: boolean;
+  streamingLinks?: { name: string; href: string; key?: PlatformKey }[];
+};
 
 const kamreinLinks: { name: string; href: string; key?: PlatformKey }[] = [
   { name: 'Spotify', href: 'https://open.spotify.com/album/5EUG8DRV3dbUrWTfXgjH74', key: 'spotify' },
@@ -14,7 +25,7 @@ const kamreinLinks: { name: string; href: string; key?: PlatformKey }[] = [
   { name: 'Deezer', href: 'https://www.deezer.com/us/album/943622131', key: 'deezer' },
 ];
 
-const albums = [
+const defaultAlbums: Album[] = [
   {
     title: 'KAMREIN',
     year: '2026',
@@ -117,7 +128,46 @@ const albums = [
   },
 ];
 
+const typeLabel: Record<string, string> = {
+  album: 'Album',
+  ep: 'EP',
+  mixtape: 'Mixtape',
+  single: 'Single',
+};
+
 export function Discography() {
+  // Releases saved in the management portal win over the built-in list.
+  const [remote, setRemote] = useState<Album[] | null>(null);
+
+  useEffect(() => {
+    fetch('/api/releases')
+      .then((r) => r.json())
+      .then((data) => {
+        const published = (data.releases ?? []).filter((r: any) => r.status === 'published');
+        if (published.length === 0) return;
+        setRemote(
+          published.map((r: any, i: number) => {
+            const links: { name: string; href: string; key?: PlatformKey }[] = [];
+            if (r.links?.spotify) links.push({ name: 'Spotify', href: r.links.spotify, key: 'spotify' });
+            if (r.links?.appleMusic) links.push({ name: 'Apple Music', href: r.links.appleMusic, key: 'apple-music' });
+            if (r.links?.youtube) links.push({ name: 'YouTube Music', href: r.links.youtube, key: 'youtube' });
+            const album: Album = {
+              title: String(r.title).toUpperCase(),
+              year: String(r.year),
+              image: r.cover || '/images/album-kamrein.jpg',
+              type: typeLabel[r.type] ?? 'Album',
+              tracks: r.trackKeys?.length ?? 0,
+              featured: i === 0,
+              streamingLinks: links,
+            };
+            return album;
+          })
+        );
+      })
+      .catch(() => {});
+  }, []);
+
+  const albums = remote && remote.length > 0 ? remote : defaultAlbums;
   const featuredAlbum = albums.find(a => a.featured) || albums[0];
 
   return (
@@ -249,7 +299,7 @@ export function Discography() {
       {/* Bottom bar */}
       <div className="border-t border-white/10 px-8 lg:px-20 py-4 flex items-center justify-between">
         <p className="text-white/30 text-[10px] tracking-[0.2em] font-bold uppercase">
-          11 Albums / 3 EPs / 14 Total Projects
+          {albums.length} Releases
         </p>
         <div className="flex gap-4">
           <span className="text-white/20 text-[10px] tracking-[0.15em]">2019 - 2026</span>

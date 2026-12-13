@@ -1,27 +1,26 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
+import { guardAdmin } from '@/lib/auth'
+import { emptySite, readDoc, writeDoc, type SiteDoc } from '@/lib/store'
 
-let bio = {
-  name: 'P YUNGIN',
-  location: 'Plaquemine, Louisiana',
-  since: '2019',
-  projects: '14',
-  streams: '35M+',
-  bio1: 'P Yungin is a rapper, songwriter, and recording artist from Plaquemine, Louisiana.',
-  bio2: 'Since dropping his first project in 2019, P Yungin has built an impressive catalog of 14 releases.',
-  bio3: 'Signed to Never Broke Again / Atlantic Records, P Yungin continues to push boundaries.',
-  portrait: '/images/portrait-1.jpeg',
-};
+export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  return NextResponse.json(bio);
+  const saved = await readDoc<Partial<SiteDoc>>('site.json', {})
+  return NextResponse.json({ ...emptySite.bio, ...(saved.bio ?? {}) })
 }
 
 export async function PUT(request: Request) {
-  try {
-    const body = await request.json();
-    bio = { ...bio, ...body };
-    return NextResponse.json({ success: true, bio });
-  } catch {
-    return NextResponse.json({ error: 'Failed to update' }, { status: 400 });
-  }
+  const blocked = guardAdmin(request)
+  if (blocked) return blocked
+  const body = await request.json().catch(() => null)
+  if (!body) return NextResponse.json({ error: 'Body is required' }, { status: 400 })
+  const saved = await readDoc<Partial<SiteDoc>>('site.json', {})
+  const bio = { ...emptySite.bio, ...(saved.bio ?? {}), ...body }
+  await writeDoc('site.json', {
+    ...saved,
+    bio,
+    connect: { ...emptySite.connect, ...(saved.connect ?? {}) },
+    settings: { ...emptySite.settings, ...(saved.settings ?? {}) },
+  })
+  return NextResponse.json({ success: true, bio })
 }

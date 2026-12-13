@@ -1,0 +1,25 @@
+/**
+ * Local test config: same Worker, no routes, so the request host stays
+ * localhost and the admin API can be checked without Cloudflare Access.
+ * Do not deploy with this file.
+ */
+{
+  "name": "pyungin-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-13",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "MUSIC_BUCKET",
+      "bucket_name": "music-catalogue"
+    }
+  ],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://pyungin.com",
+    "NEXT_PUBLIC_MGMT_URL": "https://mgmt.pyungin.com"
+  }
+}

@@ -1,28 +1,48 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server'
+import { guardAdmin } from '@/lib/auth'
+import { readDoc, writeDoc } from '@/lib/store'
 
-// Single page storage
-let pageData = {
+export const dynamic = 'force-dynamic'
+
+export interface PageBlock {
+  id: string
+  type: string
+  name: string
+  enabled: boolean
+  content: Record<string, unknown>
+  style?: Record<string, unknown>
+}
+
+export interface PageDoc {
+  id: string
+  name: string
+  slug: string
+  blocks: PageBlock[]
+}
+
+const fallback: PageDoc = {
   id: 'home',
   name: 'Homepage',
   slug: '/',
   blocks: [
-    { id: 'block-1', type: 'hero', name: 'Hero', enabled: true, content: { title: 'P YUNGIN', subtitle: '', tagline: '' }, style: { height: '100vh', bgColor: '#0a0a0a' } },
-    { id: 'block-2', type: 'text', name: 'Bio Text', enabled: true, content: { text: 'P Yungin is a rapper, songwriter, and recording artist from Plaquemine, Louisiana.', align: 'left' }, style: { padding: '4rem 2rem', fontSize: '18px' } },
+    { id: 'block-1', type: 'hero', name: 'Hero', enabled: true, content: { title: 'P YUNGIN', subtitle: 'Rapper | Songwriter', tagline: 'Plaquemine, Louisiana' }, style: {} },
+    { id: 'block-2', type: 'text', name: 'Bio Text', enabled: true, content: { text: 'P Yungin is a rapper, songwriter, and recording artist from Plaquemine, Louisiana.', align: 'left' }, style: {} },
     { id: 'block-3', type: 'stats', name: 'Stats', enabled: true, content: { stats: [{ label: 'Streams', value: '35M+' }, { label: 'Projects', value: '14' }, { label: 'Since', value: '2019' }] }, style: {} },
-    { id: 'block-4', type: 'links', name: 'Social Links', enabled: true, content: { instagram: '@plaqyungin', tiktok: '@plaqbabyyungin' }, style: {} },
+    { id: 'block-4', type: 'links', name: 'Social Links', enabled: true, content: { instagram: '@plaqyungin', tiktok: '@plaqybabyyungin' }, style: {} },
   ],
-};
+}
 
 export async function GET() {
-  return NextResponse.json({ page: pageData });
+  const page = await readDoc<PageDoc>('page.json', fallback)
+  return NextResponse.json({ page })
 }
 
 export async function PUT(request: Request) {
-  try {
-    const body = await request.json();
-    pageData = body;
-    return NextResponse.json({ success: true, page: pageData });
-  } catch {
-    return NextResponse.json({ error: 'Failed to save' }, { status: 400 });
-  }
+  const blocked = guardAdmin(request)
+  if (blocked) return blocked
+  const body = await request.json().catch(() => null)
+  if (!body) return NextResponse.json({ error: 'Body is required' }, { status: 400 })
+  const page = (body.page ?? body) as PageDoc
+  await writeDoc('page.json', page)
+  return NextResponse.json({ success: true, page })
 }
