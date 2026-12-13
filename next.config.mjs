@@ -1,3 +1,8 @@
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
+
+// Gives `next dev` the Cloudflare bindings (R2 bucket, assets).
+initOpenNextCloudflareForDev()
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
