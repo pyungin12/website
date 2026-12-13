@@ -12,7 +12,7 @@ It replaces the old AWS plans and scripts.
   - `harlee.ns.cloudflare.com`
   - `ram.ns.cloudflare.com`
 
-The zone stays `pending` until GoDaddy uses those two name servers.
+The zone is **active**: GoDaddy now uses these two name servers.
 
 ## DNS
 
@@ -67,21 +67,16 @@ pnpm exec wrangler r2 object put music-catalogue/tracks/song.mp3 --file ./song.m
 Cloudflare Access protects `mgmt.pyungin.com`.
 
 - Team domain: `pyunginmusic.cloudflareaccess.com`
-- Application type: self-hosted, domain `mgmt.pyungin.com`
+- Application: `P Yungin Management`, id `11105767-2005-4f40-b033-74f6b7474f69`
+- Domain: `mgmt.pyungin.com` (self-hosted), session 24h
 - Login method: One-Time PIN (email code, no password)
-- Allowed emails: the address set in the Access policy
+- Policy `Admin email`: decision `allow`, email `big38yungin@gmail.com`
+
+To allow more people, add their email to the policy, or add a second `allow` policy.
 
 ## Deploy status
 
+- Zone is active. `https://pyungin.com` and `https://www.pyungin.com` answer with 200.
 - Worker `pyungin-website` is deployed and has routes for all three host names.
-- R2 is enabled and the bucket `music-catalogue` exists.
-- The site answers only after the zone is active (name servers at GoDaddy).
-
-## Step that needs the Cloudflare dashboard
-
-The API refused this step. Do it once the zone is **active**:
-
-- Access: create the self-hosted application for `mgmt.pyungin.com` in
-  **Zero Trust → Access → Applications**. Add a policy `Allow` with the admin email,
-  and set the login method to One-Time PIN. Until then the API returns error 12130
-  (`domain does not belong to zone`).
+- R2 is enabled and the bucket `music-catalogue` exists. It is empty.
+- `https://mgmt.pyungin.com` redirects to the Access login page.
