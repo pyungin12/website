@@ -71,14 +71,14 @@ export function DashboardPanel({ onOpen }: { onOpen: (tab: 'music' | 'releases' 
 
   return (
     <div className="space-y-5">
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-4 lg:grid-cols-4">
         <Stat label="Tracks in library" value={tracks.length} hint={bytes(totalBytes)} />
         <Stat label="Releases" value={releases.length} hint={`${releases.filter((r) => r.status === 'published').length} published`} />
         <Stat label="Upcoming shows" value={upcoming.length} hint={upcoming[0]?.date ?? 'None booked'} />
         <Stat label="Mailing list" value={subscribers.length} hint="Active subscribers" />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-2">
         <Panel
           title="Newest in the library"
           actions={

@@ -54,11 +54,11 @@ export function Portal() {
     <div className="flex h-screen overflow-hidden bg-[#0a0a0a] text-white">
       <aside
         className={`flex h-full shrink-0 flex-col border-r border-white/10 bg-[#0d0d0d] transition-all ${
-          open ? 'w-60' : 'w-16'
+          open ? 'w-16 md:w-60' : 'w-16'
         }`}
       >
         <div className="flex h-14 items-center justify-between border-b border-white/10 px-3">
-          {open && <span className="text-sm font-black tracking-[0.2em] text-[#C9A84C]">PY MGMT</span>}
+          {open && <span className="hidden text-sm font-black tracking-[0.2em] text-[#C9A84C] md:inline">PY MGMT</span>}
           <button
             onClick={() => setOpen(!open)}
             className="p-2 text-white/50 hover:bg-white/10 hover:text-white"
@@ -83,7 +83,7 @@ export function Portal() {
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {open && <span className="text-sm font-medium">{item.label}</span>}
+                {open && <span className="hidden text-sm font-medium md:inline">{item.label}</span>}
               </button>
             )
           })}
@@ -92,10 +92,10 @@ export function Portal() {
         <div className="border-t border-white/10 p-3 text-[11px] text-white/35">
           {open ? (
             <>
-              <p className="truncate text-white/60">{email || 'Signed in'}</p>
+              <p className="hidden truncate text-white/60 md:block">{email || 'Signed in'}</p>
               <a
                 href="https://pyunginmusic.cloudflareaccess.com/cdn-cgi/access/logout"
-                className="mt-2 flex items-center gap-2 text-white/40 hover:text-white"
+                className="mt-2 flex items-center justify-center gap-2 text-white/40 hover:text-white md:justify-start"
               >
                 <LogOut className="h-3 w-3" /> Sign out
               </a>
@@ -108,7 +108,7 @@ export function Portal() {
 
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#0d0d0d] px-5">
-          <h1 className="text-sm font-bold uppercase tracking-[0.18em]">
+          <h1 className="min-w-0 truncate text-sm font-bold uppercase tracking-[0.18em]">
             {TABS.find((t) => t.id === tab)?.label}
           </h1>
           <div className="flex items-center gap-3 text-xs text-white/40">
@@ -119,7 +119,7 @@ export function Portal() {
           </div>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+        <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-5">
           {tab === 'dashboard' && <DashboardPanel onOpen={setTab} />}
           {tab === 'music' && <MusicPanel />}
           {tab === 'releases' && <ReleasesPanel />}

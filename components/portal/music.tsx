@@ -208,26 +208,26 @@ export function MusicPanel() {
               <thead>
                 <tr className="border-b border-white/10 text-left text-[10px] uppercase tracking-wider text-white/40">
                   <th className="px-4 py-2 font-bold">Track</th>
-                  <th className="px-2 py-2 font-bold">File</th>
-                  <th className="px-2 py-2 font-bold">Size</th>
-                  <th className="px-2 py-2 font-bold">Uploaded</th>
-                  <th className="px-2 py-2 font-bold">Release</th>
-                  <th className="px-4 py-2 text-right font-bold">Actions</th>
+                  <th className="hidden px-2 py-2 font-bold xl:table-cell">File</th>
+                  <th className="hidden px-2 py-2 font-bold sm:table-cell">Size</th>
+                  <th className="hidden px-2 py-2 font-bold lg:table-cell">Uploaded</th>
+                  <th className="hidden px-2 py-2 font-bold xl:table-cell">Release</th>
+                  <th className="sticky right-0 bg-[#111] px-3 py-2 text-right font-bold">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((t) => (
                   <tr key={t.key} className="border-b border-white/5 hover:bg-white/[0.03]">
-                    <td className="max-w-[220px] px-4 py-2">
+                    <td className="max-w-[260px] px-4 py-2">
                       <p className="truncate font-medium">{trackTitle(t)}</p>
                       <p className="truncate text-[11px] text-white/30">{t.meta.artist || 'P Yungin'}</p>
                     </td>
-                    <td className="max-w-[220px] px-2 py-2">
+                    <td className="hidden max-w-[260px] px-2 py-2 xl:table-cell">
                       <p className="truncate text-[11px] text-white/40">{t.key}</p>
                     </td>
-                    <td className="whitespace-nowrap px-2 py-2 text-[11px] text-white/50">{bytes(t.size)}</td>
-                    <td className="whitespace-nowrap px-2 py-2 text-[11px] text-white/50">{day(t.uploaded)}</td>
-                    <td className="px-2 py-2">
+                    <td className="hidden whitespace-nowrap px-2 py-2 text-[11px] text-white/50 sm:table-cell">{bytes(t.size)}</td>
+                    <td className="hidden whitespace-nowrap px-2 py-2 text-[11px] text-white/50 lg:table-cell">{day(t.uploaded)}</td>
+                    <td className="hidden px-2 py-2 xl:table-cell">
                       {t.meta.releaseId ? (
                         <Badge tone="good">
                           {releases.find((r) => r.id === t.meta.releaseId)?.title ?? 'Linked'}
@@ -236,7 +236,7 @@ export function MusicPanel() {
                         <span className="text-[11px] text-white/25">—</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">
+                    <td className="sticky right-0 bg-[#111] px-3 py-2">
                       <div className="flex items-center justify-end gap-1">
                         <button
                           onClick={() => play(t.key)}
